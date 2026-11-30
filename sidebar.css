@@ -1,0 +1,124 @@
+/* t3-sidebar-sections:start
+   https://github.com/yorkeccak/t3-sidebar-sections
+   Sidebar order: Pinned, Working, Done, (gap), Snoozed, Idle (click to toggle), Settled. */
+@property --t3-idle-open { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+
+/* order */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li { order: 9; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-pinned-header"], [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-pinned-header"] ~ li:not(li[data-testid="sidebar-pinned-divider"], li[data-testid="sidebar-pinned-divider"] ~ li) { order: 0; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-working-header"], [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-working-header"] ~ li[data-thread-item]:not([data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li) { order: 1; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-pinned-divider"] { order: 2; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li):has(:is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0) { order: 3; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-snoozed-header"], [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-snoozed-header"] ~ li[data-thread-item]:not([data-testid="sidebar-settled-header"] ~ li) { order: 4; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-placeholder"] { order: 5; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] { order: 6; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li):not(:has(:is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0)) { order: 7; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-header"] { order: 8; }
+
+/* bottom anchoring: first of Snoozed / Idle takes the free space */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-working-header"], [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-header"] { margin-top: 0 !important; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-snoozed-header"] { margin-top: auto !important; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):not(:has(> li[data-testid="sidebar-snoozed-header"])) > li[data-testid="sidebar-settled-placeholder"] { margin-top: auto !important; }
+
+/* open-state latch */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) {
+  counter-reset: t3-idle;
+  --t3-idle-open: 0.5;
+  transition-property: --t3-idle-open !important;
+  transition-duration: 0s !important;
+  transition-delay: 31536000s !important;
+}
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):has(> li[data-testid="sidebar-settled-placeholder"]:active) { --t3-idle-open: 1; transition-delay: 0s !important; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):has(> li[data-testid="sidebar-active-placeholder"]:active) { --t3-idle-open: 0; transition-delay: 0s !important; }
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li):not(:has(:is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0)) { counter-increment: t3-idle; }
+
+/* Done header (reuses the pinned-divider marker): label + rule, like T3's
+   CollapsibleSectionHeader without a count. Only shown while Done has rows. */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):has(> li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li) :is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0) > li[data-testid="sidebar-pinned-divider"] {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem !important;
+  margin-top: 0.25rem !important;
+  margin-bottom: 0 !important;
+  padding: 0 0.5rem;
+  font-size: var(--text-xs, 0.75rem);
+  line-height: var(--text-xs--line-height, 1rem);
+  font-weight: 500;
+  color: var(--contrast-sidebar-muted-foreground);
+}
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):has(> li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li) :is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0) > li[data-testid="sidebar-pinned-divider"]:not(:has(.sidebar-drag-boundary-label))::before {
+  content: "Done";
+}
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):has(> li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li) :is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0) > li[data-testid="sidebar-pinned-divider"]:not(:has(.sidebar-drag-boundary-label))::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in oklab, var(--contrast-sidebar-border) 50%, transparent);
+}
+
+/* Idle header, matching T3's CollapsibleSectionHeader */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-placeholder"] {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem !important;
+  margin-bottom: 0 !important;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+  font-size: var(--text-xs, 0.75rem);
+  line-height: var(--text-xs--line-height, 1rem);
+  font-weight: 500;
+  color: var(--contrast-sidebar-muted-foreground);
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto !important;
+}
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-placeholder"]::before {
+  content: "Idle";
+  flex: 1 1 auto;
+  min-width: 0;
+}
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-placeholder"]::after {
+  content: counter(t3-idle);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  padding-right: 1.25rem;
+  background: linear-gradient(currentColor, currentColor) right center / 0.75rem 0.75rem no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") right center / 0.75rem 0.75rem no-repeat, linear-gradient(#000, #000) left center / calc(100% - 0.75rem) 100% no-repeat;
+}
+/* close target: transparent overlay exactly on the header */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] {
+  position: relative;
+  z-index: 1;
+  height: 2rem !important;
+  margin-top: calc(-2rem - 1px) !important;
+  margin-bottom: 0 !important;
+  pointer-events: none !important;
+  cursor: pointer;
+}
+
+@container style(--t3-idle-open: 1) {
+  [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-settled-placeholder"]::after { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center / 0.75rem 0.75rem no-repeat, linear-gradient(#000, #000) left center / calc(100% - 0.75rem) 100% no-repeat; }
+  [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] { pointer-events: auto !important; }
+}
+@container not style(--t3-idle-open: 1) {
+  [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]) > li[data-testid="sidebar-active-placeholder"] ~ li[data-thread-item]:not([data-testid="sidebar-working-header"] ~ li, [data-testid="sidebar-snoozed-header"] ~ li, [data-testid="sidebar-settled-header"] ~ li):not(:has(:is(svg.lucide-circle-check, svg.lucide-message-circle-question, svg.lucide-message-circle-question-mark, svg.lucide-shield-question, svg.lucide-shield-question-mark, svg.lucide-circle-alert, svg.lucide-user-round, svg.lucide-alarm-clock).size-4.shrink-0)):not(:has([aria-current="page"])) {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 0 -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    contain-intrinsic-size: none !important;
+  }
+}
+
+/* no idle threads: no Idle header */
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):not(:has(> li[data-testid="sidebar-active-placeholder"] + li[data-thread-item])) > li[data-testid="sidebar-settled-placeholder"], [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):not(:has(> li[data-testid="sidebar-active-placeholder"] + li[data-thread-item])) > li[data-testid="sidebar-active-placeholder"] {
+  height: 0 !important;
+  pointer-events: none !important;
+}
+[data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):not(:has(> li[data-testid="sidebar-active-placeholder"] + li[data-thread-item])) > li[data-testid="sidebar-settled-placeholder"]::before, [data-slot="sidebar"] ul:has(> li[data-testid="sidebar-settled-placeholder"]):not(:has(> li[data-testid="sidebar-active-placeholder"] + li[data-thread-item])) > li[data-testid="sidebar-settled-placeholder"]::after { content: none; }
+/* t3-sidebar-sections:end */
